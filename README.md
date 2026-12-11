@@ -297,7 +297,7 @@ local function TeleportToBase()
         return
     end
     local baseCF = plot:GetPivot()
-    forceTP(baseCF + Vector3.new(0, 5, 0))
+    waveTween(baseCF + Vector3.new(0, 5, 0), 4.5, 8, 4)
     notify("Duels", "Base: " .. plotName)
 end
 
@@ -468,7 +468,7 @@ TabStealer:Button({
     Title = "Go to Point 1",
     Callback = function()
         if savedPoint1 then
-            stopTween(savedPoint1, 3.4)
+            waveTween(savedPoint1, 4.5, 8, 4) 
         else
             notify("Points", "No Point 1 saved")
         end
@@ -488,7 +488,7 @@ TabStealer:Button({
     Title = "Go to Point 2",
     Callback = function()
         if savedPoint2 then
-            stopTween(savedPoint2, 3.4)
+            waveTween(savedPoint2, 4.5, 8, 4)
         else
             notify("Points", "No Point 2 saved")
         end
