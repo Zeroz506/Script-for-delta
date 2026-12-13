@@ -123,7 +123,7 @@ local v148 = loadstring
 local v149 = game
 local v150 = "https://sirius.menu/gen2"
 local v151 = v148(trim_nils(v149:HttpGet(v150)))()
-local v152 = { name = "tawxm V2", subtitle = "By NgThanhTam" }
+local v152 = { name = "lunaris script", subtitle = "By vyral" }
 local v153 = v151:CreateWindow(v152)
 local v154 = v153
 local v155 = "name"
@@ -1402,7 +1402,7 @@ do
 			v820 = gethui()
 		end
 		local v821 = Instance.new("ScreenGui")
-		v821.Name = "TawxmShootButtonGui"
+		v821.Name = "vyralShootButtonGui"
 		v821.ResetOnSpawn = false
 		pcall(function()
 			v821.Parent = v820
