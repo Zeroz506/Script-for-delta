@@ -1,0 +1,394 @@
+local Players = game:GetService("Players")
+local Player = Players.LocalPlayer
+
+local WindUI = loadstring(game:HttpGet(
+    "https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"
+))()
+
+local Window = WindUI:CreateWindow({
+    Title = "LUNARIS ANIMATION",
+    Author = "By vyral",
+    Folder = "LunarisAnimation",
+    Theme = "Dark",
+    Size = UDim2.fromOffset(550, 450),
+    Transparent = true,
+    Resizable = true
+})
+
+local MainTab = Window:Tab({Title = "Main"})
+local AnimTab = Window:Tab({Title = "Animations"})
+local CharTab = Window:Tab({Title = "Character"})
+local IDsTab = Window:Tab({Title = "IDs"})
+
+local State = {
+    Animation = nil,
+    Headless = false
+}
+
+local Packs = {
+    Mage = {"707742142","707855907","707897309","707861613","707853694","707829716","707826056","707876443","707894699"},
+    Zombie = {"616158929","616160636","616168032","616163682","616161997","616157476","616156119","616165109","616166655"},
+    Ninja = {"656117400","656118341","656121766","656118852","656117878","656115606","656114359","656119721","656121397"},
+    Stylish = {"616136790","616138447","616146177","616140816","616139451","616134815","616133594","616143378","616144772"},
+    Levitation = {"616006778","616008087","616013216","616010382","616008936","616005863","616003713","616011509","616012453"},
+    Superhero = {"616111295","616113536","616122287","616117076","616115533","616108001","616104706","616119360","616120861"},
+    Robot = {"616088211","616089559","616095330","616091570","616090535","616087089","616086039","616092998","616094091"},
+    Pirate = {"750781874","750782770","750785693","750783738","750782230","750780242","750779899","750784579","750785176"},
+    Vampire = {"1083445855","1083450166","1083473930","1083462077","1083455352","1083443587","1083439238","1083464683","1083467779"},
+    Werewolf = {"1083195517","1083214717","1083178339","1083216690","1083218792","1083189019","1083182000","1083222527","1083225406"},
+    Toy = {"782841498","782845736","782843345","782842708","782847020","782846423","782843869","782844582","782845186"},
+    Bubbly = {"910004836","910009958","910034870","910025107","910016857","910001910","909997997","910028158","910030921"},
+    Astronaut = {"891621366","891633237","891636393","891636393","891627522","891617961","891609353","891639666","891663592"},
+    Cartoony = {"742637544","742638445","742640026","742638842","742637942","742637151","742636889","742639220","742639812"},
+    Knight = {"657595757","657568135","657552124","657564596","658409194","657600338","658360781","657560551","657557095"},
+    Elder = {"845397899","845400520","845403856","845386501","845398858","845396048","845392038","845401742","845403127"},
+    Rthro = {"2510197257","2510196951","2510202577","2510198475","2510197830","2510195892","2510192778","2510199791","2510201162"}
+}
+
+local Paths = {
+    {"idle","Animation1"},
+    {"idle","Animation2"},
+    {"walk","WalkAnim"},
+    {"run","RunAnim"},
+    {"jump","JumpAnim"},
+    {"fall","FallAnim"},
+    {"climb","ClimbAnim"},
+    {"swim","Swim"},
+    {"swimidle","SwimIdle"}
+}
+
+local savedAnimations = {}
+local savedHead = {}
+local selectedCategory = "HatAccessory"
+local generation = 0
+
+local function notify(title, message)
+    WindUI:Notify({
+        Title = title,
+        Content = message
+    })
+end
+
+local function getCharacter()
+    return Player.Character
+end
+
+local function getHumanoid()
+    local char = getCharacter()
+    return char and char:FindFirstChildOfClass("Humanoid")
+end
+
+local function stopTracks()
+    local humanoid = getHumanoid()
+    local animator = humanoid and humanoid:FindFirstChildOfClass("Animator")
+
+    if animator then
+        for _, track in ipairs(animator:GetPlayingAnimationTracks()) do
+            track:Stop(0.1)
+        end
+    end
+end
+
+local function restoreAnimations()
+    for obj, id in pairs(savedAnimations) do
+        if obj and obj.Parent then
+            obj.AnimationId = id
+        end
+    end
+
+    table.clear(savedAnimations)
+    stopTracks()
+end
+
+local function findAnimation(char, path)
+    local current = char:FindFirstChild("Animate")
+    if not current then return nil end
+
+    for _, name in ipairs(path) do
+        current = current:FindFirstChild(name)
+        if not current then return nil end
+    end
+
+    return current:IsA("Animation") and current or nil
+end
+
+local function applyAnimation(name)
+    local char = getCharacter()
+
+    if not char or not Packs[name] then
+        return false
+    end
+
+    restoreAnimations()
+
+    local count = 0
+
+    for index, path in ipairs(Paths) do
+        local obj = findAnimation(char, path)
+
+        if obj then
+            savedAnimations[obj] = obj.AnimationId
+            obj.AnimationId = "rbxassetid://" .. Packs[name][index]
+            count += 1
+        end
+    end
+
+    if count == 0 then
+        return false
+    end
+
+    State.Animation = name
+    stopTracks()
+    return true
+end
+
+local function removeAnimation()
+    State.Animation = nil
+    restoreAnimations()
+end
+
+MainTab:Section({
+    Title = "Lunaris Animation"
+})
+
+MainTab:Paragraph({
+    Title = "Welcome to Lunaris",
+    Content = "Custom avatar and animation hub. Created by vyral."
+})
+
+MainTab:Section({
+    Title = "Information"
+})
+
+MainTab:Paragraph({
+    Title = "By vyral",
+    Content = "LUNARIS ANIMATION"
+})
+
+AnimTab:Section({
+    Title = "Animation Packs"
+})
+
+for name in pairs(Packs) do
+    local packName = name
+
+    AnimTab:Button({
+        Title = packName,
+        Callback = function()
+            if State.Animation == packName then
+                removeAnimation()
+                notify("Animations", packName .. " removed")
+            elseif applyAnimation(packName) then
+                notify("Animations", packName .. " activated")
+            else
+                notify("Animations", "Could not apply " .. packName)
+            end
+        end
+    })
+end
+
+AnimTab:Button({
+    Title = "Remove Current Animation",
+    Callback = function()
+        removeAnimation()
+        notify("Animations", "Original animations restored")
+    end
+})
+
+CharTab:Section({
+    Title = "Character Options"
+})
+
+local function setHeadless(enabled)
+    local char = getCharacter()
+    local head = char and char:FindFirstChild("Head")
+
+    if not head then return false end
+
+    if enabled then
+        table.clear(savedHead)
+
+        savedHead[head] = {
+            Property = "LocalTransparencyModifier",
+            Value = head.LocalTransparencyModifier
+        }
+
+        head.LocalTransparencyModifier = 1
+
+        for _, obj in ipairs(head:GetDescendants()) do
+            if obj:IsA("Decal") then
+                savedHead[obj] = {
+                    Property = "Transparency",
+                    Value = obj.Transparency
+                }
+
+                obj.Transparency = 1
+            end
+        end
+    else
+        for obj, data in pairs(savedHead) do
+            if obj and obj.Parent then
+                obj[data.Property] = data.Value
+            end
+        end
+
+        table.clear(savedHead)
+    end
+
+    return true
+end
+
+CharTab:Toggle({
+    Title = "Headless",
+    Value = false,
+    Callback = function(value)
+        if setHeadless(value) then
+            State.Headless = value
+        end
+    end
+})
+
+IDsTab:Section({
+    Title = "Accessory IDs"
+})
+
+IDsTab:Dropdown({
+    Title = "Accessory Category",
+    Values = {
+        "HatAccessory",
+        "HairAccessory",
+        "FaceAccessory",
+        "NeckAccessory",
+        "ShoulderAccessory",
+        "FrontAccessory",
+        "BackAccessory",
+        "WaistAccessory"
+    },
+    Value = "HatAccessory",
+    Callback = function(value)
+        selectedCategory = value
+    end
+})
+
+IDsTab:Input({
+    Title = "Accessory ID",
+    Placeholder = "Enter catalog ID",
+    Callback = function(value)
+        local id = tonumber(value)
+        if not id then
+            notify("IDs", "Invalid ID")
+            return
+        end
+
+        local humanoid = getHumanoid()
+        if not humanoid then return end
+
+        local success, desc = pcall(function()
+            return humanoid:GetAppliedDescription()
+        end)
+
+        if not success then return end
+
+        local ids = {}
+
+        for existing in string.gmatch(desc[selectedCategory] or "", "[^,]+") do
+            table.insert(ids, existing)
+        end
+
+        local newId = tostring(math.floor(id))
+
+        if not table.find(ids, newId) then
+            table.insert(ids, newId)
+        end
+
+        desc[selectedCategory] = table.concat(ids, ",")
+
+        local applied, err = pcall(function()
+            humanoid:ApplyDescriptionAsync(desc)
+        end)
+
+        desc:Destroy()
+
+        notify(
+            "IDs",
+            applied and "Accessory applied" or tostring(err)
+        )
+    end
+})
+
+IDsTab:Section({
+    Title = "Clothing IDs"
+})
+
+IDsTab:Input({
+    Title = "Classic Shirt ID",
+    Placeholder = "Enter shirt ID",
+    Callback = function(value)
+        local id = tonumber(value)
+        local humanoid = getHumanoid()
+
+        if not id or not humanoid then return end
+
+        local desc = humanoid:GetAppliedDescription()
+        desc.Shirt = id
+
+        local success = pcall(function()
+            humanoid:ApplyDescriptionAsync(desc)
+        end)
+
+        desc:Destroy()
+
+        notify("IDs", success and "Shirt applied" or "Shirt failed")
+    end
+})
+
+IDsTab:Input({
+    Title = "Classic Pants ID",
+    Placeholder = "Enter pants ID",
+    Callback = function(value)
+        local id = tonumber(value)
+        local humanoid = getHumanoid()
+
+        if not id or not humanoid then return end
+
+        local desc = humanoid:GetAppliedDescription()
+        desc.Pants = id
+
+        local success = pcall(function()
+            humanoid:ApplyDescriptionAsync(desc)
+        end)
+
+        desc:Destroy()
+
+        notify("IDs", success and "Pants applied" or "Pants failed")
+    end
+})
+
+Player.CharacterAdded:Connect(function(char)
+    generation += 1
+    local currentGeneration = generation
+
+    table.clear(savedAnimations)
+    table.clear(savedHead)
+
+    task.spawn(function()
+        local animate = char:WaitForChild("Animate", 10)
+        local humanoid = char:WaitForChild("Humanoid", 10)
+
+        if not animate or not humanoid then return end
+
+        task.wait(1)
+
+        if currentGeneration ~= generation then return end
+
+        if State.Animation then
+            applyAnimation(State.Animation)
+        end
+
+        if State.Headless then
+            setHeadless(true)
+        end
+    end)
+end)
+
+notify("Lunaris Animation", "By vyral - Loaded successfully")
