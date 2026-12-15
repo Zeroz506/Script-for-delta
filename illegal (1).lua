@@ -3106,7 +3106,7 @@ end))
 
 IS_Window = IS_Eazy:CreateWindow({
     Name = "Illegal Soccer Hub",
-    SubTitle = "by AkiraDev",
+    SubTitle = "by VyralScript",
     Size = UDim2.fromOffset(580, 460),
     MinimizeKey = Enum.KeyCode.RightShift,
     ConfigId = "IS_Hub_v3",
@@ -3154,7 +3154,7 @@ IS_Tabs.Main:AddButton({
     Description = "Copy the invite link to join the server",
     ButtonText = "Copy Link",
     Callback = function()
-        local invite = "https://discord.gg/9VE4PXFDSg"
+        local invite = "https://discord.gg/h5yHKzHmm7"
         if type(setclipboard) == "function" then
             setclipboard(invite)
             IS_Notify("Discord", "Invite link copied to clipboard!", "Success", 3)
