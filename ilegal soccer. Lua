@@ -3145,7 +3145,7 @@ IS_Tabs.Main:AddParagraph({
 IS_Tabs.Main:AddSection({ Title = "information" })
 IS_Tabs.Main:AddParagraph({
     Title = "Version Info",
-    Content = "Script: v" .. IS_Version .. "\nUI Library: Eazy UI " .. tostring(IS_UIVersion) .. "\nDeveloper: AkiraDev\nGitHub: github.com/akiradv",
+    Content = "Script: v" .. IS_Version .. "\nUI Library: Eazy UI " .. tostring(IS_UIVersion) .. "\nDeveloper: VyralScript\nGitHub: github.com/Zeroz506",
 })
 
 IS_Tabs.Main:AddSection({ Title = "community" })
@@ -3335,7 +3335,7 @@ IS_Window:BuildConfigSection(IS_Tabs.Settings)
 IS_Tabs.Credits:AddSection({ Title = "credits" })
 IS_Tabs.Credits:AddParagraph({
     Title = "Development",
-    Content = "Developer: Vyral\nGitHub: github.com/Zeroz506\nDiscord: https://discord.gg/h5yHKzHmm7\n\nUI Library: Eazy UI " .. tostring(IS_UIVersion) .. " by Vyral",
+    Content = "Developer: Vyral\nGitHub: github.com/Zeroz506\nDiscord: https://discord.gg/h5yHKzHmm7\n\nUI Library: Eazy UI " .. tostring(IS_UIVersion) .. " by akiradev",
 })
 
 IS_Env.IS_HubCleanup = IS_Unload
