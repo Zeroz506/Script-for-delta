@@ -3335,7 +3335,7 @@ IS_Window:BuildConfigSection(IS_Tabs.Settings)
 IS_Tabs.Credits:AddSection({ Title = "credits" })
 IS_Tabs.Credits:AddParagraph({
     Title = "Development",
-    Content = "Developer: AkiraDev\nGitHub: github.com/akiradv\nDiscord: discord.gg/2ksQSAnnW6\n\nUI Library: Eazy UI " .. tostring(IS_UIVersion) .. " by AkiraDev",
+    Content = "Developer: Vyral\nGitHub: github.com/akiradv\nDiscord: https://discord.gg/h5yHKzHmm7\n\nUI Library: Eazy UI " .. tostring(IS_UIVersion) .. " by Vyral",
 })
 
 IS_Env.IS_HubCleanup = IS_Unload
