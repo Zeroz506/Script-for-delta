@@ -1,3 +1,4 @@
+
 local Players = game:GetService("Players")
 local Player = Players.LocalPlayer
 
@@ -22,7 +23,9 @@ local IDsTab = Window:Tab({Title = "IDs"})
 
 local State = {
     Animation = nil,
-    Headless = false
+    Headless = false,
+    Faceless = false,
+    InvisibleBody = false
 }
 
 local Packs = {
@@ -58,7 +61,7 @@ local Paths = {
 }
 
 local savedAnimations = {}
-local savedHead = {}
+local savedVisuals = {}
 local selectedCategory = "HatAccessory"
 local generation = 0
 
@@ -77,6 +80,8 @@ local function getHumanoid()
     local char = getCharacter()
     return char and char:FindFirstChildOfClass("Humanoid")
 end
+
+-- ANIMATIONS
 
 local function stopTracks()
     local humanoid = getHumanoid()
@@ -147,6 +152,105 @@ local function removeAnimation()
     restoreAnimations()
 end
 
+-- CHARACTER VISUALS
+
+local function saveProperty(obj, property)
+    if not obj or not obj.Parent then return end
+
+    if not savedVisuals[obj] then
+        savedVisuals[obj] = {}
+    end
+
+    if savedVisuals[obj][property] == nil then
+        savedVisuals[obj][property] = obj[property]
+    end
+end
+
+local function setLocalTransparency(obj, value)
+    if not obj or not obj:IsA("BasePart") then return end
+
+    saveProperty(obj, "LocalTransparencyModifier")
+    obj.LocalTransparencyModifier = value
+end
+
+local function setTransparency(obj, value)
+    if obj and (obj:IsA("Decal") or obj:IsA("Texture")) then
+        saveProperty(obj, "Transparency")
+        obj.Transparency = value
+    end
+end
+
+local function restoreVisuals()
+    for obj, properties in pairs(savedVisuals) do
+        if obj and obj.Parent then
+            for property, value in pairs(properties) do
+                pcall(function()
+                    obj[property] = value
+                end)
+            end
+        end
+    end
+
+    table.clear(savedVisuals)
+end
+
+local function applyHeadless(char)
+    local head = char:FindFirstChild("Head")
+    if not head then return end
+
+    setLocalTransparency(head, 1)
+
+    for _, obj in ipairs(head:GetDescendants()) do
+        setTransparency(obj, 1)
+    end
+end
+
+local function applyFaceless(char)
+    local head = char:FindFirstChild("Head")
+    if not head then return end
+
+    for _, obj in ipairs(head:GetDescendants()) do
+        setTransparency(obj, 1)
+    end
+end
+
+local function applyInvisibleBody(char)
+    for _, obj in ipairs(char:GetChildren()) do
+        if obj:IsA("BasePart")
+            and obj.Name ~= "HumanoidRootPart"
+            and obj.Name ~= "Head" then
+
+            setLocalTransparency(obj, 1)
+        end
+    end
+end
+
+local function refreshCharacterVisuals()
+    local char = getCharacter()
+    if not char then return end
+
+    restoreVisuals()
+
+    if State.Headless then
+        applyHeadless(char)
+    end
+
+    if State.Faceless then
+        applyFaceless(char)
+    end
+
+    if State.InvisibleBody then
+        applyInvisibleBody(char)
+    end
+end
+
+local function setVisual(option, value)
+    State[option] = value
+    refreshCharacterVisuals()
+end
+
+-- MAIN TAB
+
 MainTab:Section({
     Title = "Lunaris Animation"
 })
@@ -164,6 +268,8 @@ MainTab:Paragraph({
     Title = "By vyral",
     Content = "LUNARIS ANIMATION"
 })
+
+-- ANIMATIONS TAB
 
 AnimTab:Section({
     Title = "Animation Packs"
@@ -195,58 +301,77 @@ AnimTab:Button({
     end
 })
 
+-- CHARACTER TAB
+
 CharTab:Section({
     Title = "Character Options"
 })
 
-local function setHeadless(enabled)
-    local char = getCharacter()
-    local head = char and char:FindFirstChild("Head")
-
-    if not head then return false end
-
-    if enabled then
-        table.clear(savedHead)
-
-        savedHead[head] = {
-            Property = "LocalTransparencyModifier",
-            Value = head.LocalTransparencyModifier
+CharTab:Button({
+    Title = "Korblox an Headless",
+    Callback = function()
+        getgenv().Setting = {
+            ["Body"] = {
+                ["Korblox"] = true,
+                ["Headless"] = true,
+            },
         }
 
-        head.LocalTransparencyModifier = 1
+        local success, err = pcall(function()
+            loadstring(game:HttpGet(
+                "https://raw.githubusercontent.com/khen791/script-khen/refs/heads/main/KorbloxAndHeadless.txt",
+                true
+            ))()
+        end)
 
-        for _, obj in ipairs(head:GetDescendants()) do
-            if obj:IsA("Decal") then
-                savedHead[obj] = {
-                    Property = "Transparency",
-                    Value = obj.Transparency
-                }
-
-                obj.Transparency = 1
-            end
+        if success then
+            notify("Lunaris", "Korblox and Headless executed")
+        else
+            notify("Lunaris", tostring(err))
         end
-    else
-        for obj, data in pairs(savedHead) do
-            if obj and obj.Parent then
-                obj[data.Property] = data.Value
-            end
-        end
-
-        table.clear(savedHead)
     end
-
-    return true
-end
+})
 
 CharTab:Toggle({
     Title = "Headless",
     Value = false,
     Callback = function(value)
-        if setHeadless(value) then
-            State.Headless = value
-        end
+        setVisual("Headless", value)
+        notify("Character", value and "Headless enabled" or "Headless disabled")
     end
 })
+
+CharTab:Toggle({
+    Title = "Faceless",
+    Value = false,
+    Callback = function(value)
+        setVisual("Faceless", value)
+        notify("Character", value and "Faceless enabled" or "Faceless disabled")
+    end
+})
+
+CharTab:Toggle({
+    Title = "Invisible Body",
+    Value = false,
+    Callback = function(value)
+        setVisual("InvisibleBody", value)
+        notify("Character", value and "Invisible Body enabled" or "Invisible Body disabled")
+    end
+})
+
+CharTab:Button({
+    Title = "Reset Character Visuals",
+    Callback = function()
+        State.Headless = false
+        State.Faceless = false
+        State.InvisibleBody = false
+
+        restoreVisuals()
+        notify("Character", "Visual effects restored")
+    end
+})
+
+-- IDS TAB
 
 IDsTab:Section({
     Title = "Accessory IDs"
@@ -275,6 +400,7 @@ IDsTab:Input({
     Placeholder = "Enter catalog ID",
     Callback = function(value)
         local id = tonumber(value)
+
         if not id then
             notify("IDs", "Invalid ID")
             return
@@ -287,7 +413,10 @@ IDsTab:Input({
             return humanoid:GetAppliedDescription()
         end)
 
-        if not success then return end
+        if not success or not desc then
+            notify("IDs", "Could not get avatar description")
+            return
+        end
 
         local ids = {}
 
@@ -309,10 +438,7 @@ IDsTab:Input({
 
         desc:Destroy()
 
-        notify(
-            "IDs",
-            applied and "Accessory applied" or tostring(err)
-        )
+        notify("IDs", applied and "Accessory applied" or tostring(err))
     end
 })
 
@@ -329,16 +455,21 @@ IDsTab:Input({
 
         if not id or not humanoid then return end
 
-        local desc = humanoid:GetAppliedDescription()
-        desc.Shirt = id
+        local success, desc = pcall(function()
+            return humanoid:GetAppliedDescription()
+        end)
 
-        local success = pcall(function()
+        if not success or not desc then return end
+
+        desc.Shirt = math.floor(id)
+
+        local applied = pcall(function()
             humanoid:ApplyDescriptionAsync(desc)
         end)
 
         desc:Destroy()
 
-        notify("IDs", success and "Shirt applied" or "Shirt failed")
+        notify("IDs", applied and "Shirt applied" or "Shirt failed")
     end
 })
 
@@ -351,25 +482,32 @@ IDsTab:Input({
 
         if not id or not humanoid then return end
 
-        local desc = humanoid:GetAppliedDescription()
-        desc.Pants = id
+        local success, desc = pcall(function()
+            return humanoid:GetAppliedDescription()
+        end)
 
-        local success = pcall(function()
+        if not success or not desc then return end
+
+        desc.Pants = math.floor(id)
+
+        local applied = pcall(function()
             humanoid:ApplyDescriptionAsync(desc)
         end)
 
         desc:Destroy()
 
-        notify("IDs", success and "Pants applied" or "Pants failed")
+        notify("IDs", applied and "Pants applied" or "Pants failed")
     end
 })
+
+-- RESPAWN
 
 Player.CharacterAdded:Connect(function(char)
     generation += 1
     local currentGeneration = generation
 
     table.clear(savedAnimations)
-    table.clear(savedHead)
+    table.clear(savedVisuals)
 
     task.spawn(function()
         local animate = char:WaitForChild("Animate", 10)
@@ -385,9 +523,7 @@ Player.CharacterAdded:Connect(function(char)
             applyAnimation(State.Animation)
         end
 
-        if State.Headless then
-            setHeadless(true)
-        end
+        refreshCharacterVisuals()
     end)
 end)
 
